@@ -1,0 +1,39 @@
+name: oidc
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Buddy API URL (np. https://api.awsstage.net)
+        required: true
+      audience:
+        description: OIDC audience (provider.Audience)
+        required: true
+      provider_id:
+        description: OIDC provider UUID
+        required: true
+
+permissions:
+  id-token: write   # KONIECZNE - bez tego GH nie wyda OIDC tokena
+  contents: read
+
+jobs:
+  oidc:
+    runs-on: ubuntu-latest
+    steps:
+      # checkout MUSI byc - jego post-step emituje linie "Post job cleanup.",
+      # ktorej test uzywa jako kotwicy (linia tuz przed nia = odpowiedz API).
+      - uses: actions/checkout@v4
+
+      - name: Login to Buddy
+        uses: buddy/login@v1
+        with:
+          api_url: ${{ inputs.url }}
+          provider_id: ${{ inputs.provider_id }}
+          audience: ${{ inputs.audience }}
+
+      - name: Call Buddy API
+        run: |
+          curl -sS -X GET "${{ inputs.url }}/user" \
+            -H "Authorization: Bearer ${{ env.BUDDY_TOKEN }}" \
+            -H "Content-Type: application/json"
