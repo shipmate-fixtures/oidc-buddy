@@ -23,7 +23,7 @@ jobs:
     steps:
       # checkout MUSI byc - jego post-step emituje linie "Post job cleanup.",
       # ktorej test uzywa jako kotwicy (linia tuz przed nia = odpowiedz API).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Login to Buddy
         uses: buddy/login@v1
